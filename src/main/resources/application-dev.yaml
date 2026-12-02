@@ -1,3 +1,12 @@
-logging:
-  level:
-    sn.supdeco: DEBUG
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/supdeco_db
+    username: supdeco
+    password: supdeco
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true

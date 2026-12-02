@@ -1,22 +1,29 @@
 package sn.supdeco.academieapi.entity;
 
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(name = "cours")
 public class Cours {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String code;
-    private String intitule;
-    private int credits;
 
+    @Column(nullable = false, unique = true, length = 20)
+    private String code;
+
+    @Column(nullable = false)
+    private String intitule;
+
+    @Column(nullable = false)
+    private int credits;
 }
