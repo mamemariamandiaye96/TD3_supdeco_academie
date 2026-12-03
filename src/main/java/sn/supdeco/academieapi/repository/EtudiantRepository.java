@@ -14,6 +14,9 @@ public interface EtudiantRepository extends JpaRepository<Etudiant, Long> {
 
     boolean existsByEmail(String email);
 
+    @EntityGraph(attributePaths = {"filiere", "inscriptions", "inscriptions.cours"})
+    Optional<Etudiant> findByMatricule(String matricule);
+
     @Override
     @EntityGraph(attributePaths = "filiere")
     Page<Etudiant> findAll(Pageable pageable);

@@ -2,7 +2,7 @@ spring:
   application:
     name: academie-api
   profiles:
-    active: dev
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   jpa:
     open-in-view: false
 server:
@@ -11,3 +11,6 @@ app:
   academie:
     nom: Supdeco Academie API
     annee-universitaire: 2026-2027
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-secondes: 3600

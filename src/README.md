@@ -37,3 +37,8 @@ En Méthode non publique : si l'annotation est placée sur une méthode private,
 Pour TD2:
 Lien swagger: http://localhost:8080/swagger-ui.html
 Lien OpenApi: http://localhost:8080/v3/api-docs
+-- Mot de passe --
+{
+  "username": "admin",
+  "motDePasse": "Admin#2026"
+}

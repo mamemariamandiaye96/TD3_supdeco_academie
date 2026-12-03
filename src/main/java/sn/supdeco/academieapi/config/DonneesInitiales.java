@@ -2,16 +2,11 @@ package sn.supdeco.academieapi.config;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import sn.supdeco.academieapi.entity.Cours;
-import sn.supdeco.academieapi.entity.Etudiant;
-import sn.supdeco.academieapi.entity.Filiere;
-import sn.supdeco.academieapi.entity.Inscription;
-import sn.supdeco.academieapi.repository.CoursRepository;
-import sn.supdeco.academieapi.repository.EtudiantRepository;
-import sn.supdeco.academieapi.repository.FiliereRepository;
-import sn.supdeco.academieapi.repository.InscriptionRepository;
+import sn.supdeco.academieapi.entity.*;
+import sn.supdeco.academieapi.repository.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -25,20 +20,35 @@ public class DonneesInitiales implements CommandLineRunner {
     private final CoursRepository coursRepository;
     private final EtudiantRepository etudiants;
     private final InscriptionRepository inscriptions;
+    private final UtilisateurRepository utilisateurs;
+    private final PasswordEncoder passwordEncoder;
 
     public DonneesInitiales(FiliereRepository filieres,
                             CoursRepository coursRepository,
                             EtudiantRepository etudiants,
-                            InscriptionRepository inscriptions) {
+                            InscriptionRepository inscriptions,
+                            UtilisateurRepository utilisateurs,
+                            PasswordEncoder passwordEncoder) {
         this.filieres = filieres;
         this.coursRepository = coursRepository;
         this.etudiants = etudiants;
         this.inscriptions = inscriptions;
+        this.utilisateurs = utilisateurs;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
+        // Création des comptes utilisateurs du TD 4 (indépendante des filières déjà présentes)
+        if (utilisateurs.count() == 0) {
+            utilisateurs.saveAll(List.of(
+                    new Utilisateur("admin", passwordEncoder.encode("Admin#2026"), Role.ADMIN),
+                    new Utilisateur("prof.ndiaye", passwordEncoder.encode("Prof#2026"), Role.ENSEIGNANT),
+                    new Utilisateur("MAT001", passwordEncoder.encode("Etu#2026"), Role.ETUDIANT)
+            ));
+        }
+
         if (filieres.count() > 0) {
             return; // Évite les doublons au redémarrage avec ddl-auto=update
         }

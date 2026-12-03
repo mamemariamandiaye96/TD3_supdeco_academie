@@ -10,3 +10,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+app:
+  jwt:
+    secret: "CleSecreteDeDeveloppementSupdeco2026PourSignerLesJWT!"
+    expiration-secondes: 3600
