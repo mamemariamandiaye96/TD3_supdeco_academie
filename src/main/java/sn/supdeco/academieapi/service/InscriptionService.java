@@ -14,6 +14,8 @@ import sn.supdeco.academieapi.repository.CoursRepository;
 import sn.supdeco.academieapi.repository.EtudiantRepository;
 import sn.supdeco.academieapi.repository.InscriptionRepository;
 
+import java.util.List;
+
 @Service
 @Transactional(readOnly = true)
 public class InscriptionService {
@@ -28,6 +30,16 @@ public class InscriptionService {
         this.inscriptions = inscriptions;
         this.etudiants = etudiants;
         this.coursRepository = coursRepository;
+    }
+
+    public List<InscriptionResponse> findDetailleesParEtudiant(Long etudiantId) {
+        if (!etudiants.existsById(etudiantId)) {
+            throw new ResourceNotFoundException("Étudiant", etudiantId);
+        }
+        return inscriptions.findByEtudiantId(etudiantId)
+                .stream()
+                .map(InscriptionResponse::from)
+                .toList();
     }
 
     @Transactional
