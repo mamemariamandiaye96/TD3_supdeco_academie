@@ -59,7 +59,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/filieres/**").hasRole("ADMIN")
 
                 // Relevé personnel de l'étudiant connecté (Étape 6)
-                .requestMatchers(HttpMethod.GET, "/api/me/releve").hasRole("ETUDIANT")
+                .requestMatchers(HttpMethod.GET, "/api/me/releve", "/api/me/releve/pdf").hasRole("ETUDIANT")
 
                 // Toute autre requête exige d'être authentifié
                 .anyRequest().authenticated()
@@ -78,6 +78,7 @@ public class SecurityConfig {
         cfg.setAllowedOrigins(origines);
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cfg.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        cfg.setExposedHeaders(List.of("Content-Disposition"));
         cfg.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

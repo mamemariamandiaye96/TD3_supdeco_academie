@@ -1,5 +1,6 @@
 package sn.supdeco.academieapi.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.supdeco.academieapi.dto.InscriptionRequest;
@@ -8,6 +9,7 @@ import sn.supdeco.academieapi.dto.NoteRequest;
 import sn.supdeco.academieapi.entity.Cours;
 import sn.supdeco.academieapi.entity.Etudiant;
 import sn.supdeco.academieapi.entity.Inscription;
+import sn.supdeco.academieapi.event.InscriptionCreeeEvent;
 import sn.supdeco.academieapi.exception.ConflictException;
 import sn.supdeco.academieapi.exception.ResourceNotFoundException;
 import sn.supdeco.academieapi.repository.CoursRepository;
@@ -23,13 +25,16 @@ public class InscriptionService {
     private final InscriptionRepository inscriptions;
     private final EtudiantRepository etudiants;
     private final CoursRepository coursRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public InscriptionService(InscriptionRepository inscriptions,
                               EtudiantRepository etudiants,
-                              CoursRepository coursRepository) {
+                              CoursRepository coursRepository,
+                              ApplicationEventPublisher eventPublisher) {
         this.inscriptions = inscriptions;
         this.etudiants = etudiants;
         this.coursRepository = coursRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public List<InscriptionResponse> findDetailleesParEtudiant(Long etudiantId) {
@@ -57,7 +62,16 @@ public class InscriptionService {
         inscription.setEtudiant(etudiant);
         inscription.setCours(cours);
 
-        return InscriptionResponse.from(inscriptions.save(inscription));
+        Inscription enregistree = inscriptions.save(inscription);
+
+        eventPublisher.publishEvent(new InscriptionCreeeEvent(
+                etudiant.getEmail(),
+                etudiant.getPrenom() + " " + etudiant.getNom(),
+                cours.getCode(),
+                cours.getIntitule()
+        ));
+
+        return InscriptionResponse.from(enregistree);
     }
 
     @Transactional

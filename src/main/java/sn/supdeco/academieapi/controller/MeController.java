@@ -1,6 +1,9 @@
 package sn.supdeco.academieapi.controller;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -8,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import sn.supdeco.academieapi.entity.Etudiant;
 import sn.supdeco.academieapi.repository.EtudiantRepository;
+import sn.supdeco.academieapi.service.RelevePdfService;
 import sn.supdeco.academieapi.util.CalculMoyenne;
 
 import java.math.BigDecimal;
@@ -20,9 +24,11 @@ import java.util.Map;
 public class MeController {
 
     private final EtudiantRepository etudiantRepository;
+    private final RelevePdfService relevePdfService;
 
-    public MeController(EtudiantRepository etudiantRepository) {
+    public MeController(EtudiantRepository etudiantRepository, RelevePdfService relevePdfService) {
         this.etudiantRepository = etudiantRepository;
+        this.relevePdfService = relevePdfService;
     }
 
     @GetMapping("/releve")
@@ -55,5 +61,15 @@ public class MeController {
         reponse.put("notes", notes);
 
         return reponse;
+    }
+
+    @GetMapping("/releve/pdf")
+    public ResponseEntity<byte[]> monRelevePdf(Authentication authentication) {
+        String matricule = authentication.getName();
+        byte[] pdf = relevePdfService.genererPourMatricule(matricule);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"releve-" + matricule + ".pdf\"")
+                .body(pdf);
     }
 }

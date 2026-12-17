@@ -1,4 +1,9 @@
 spring:
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
   datasource:
     url: jdbc:postgresql://localhost:5432/supdeco_db
     username: supdeco
